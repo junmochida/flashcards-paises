@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flash Cards de Bandeiras</title>
+  <meta name="theme-color" content="#222222">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bandeiras">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #222; }
+    p { color: #444; }
+    .area-jogo {
+      display: flex;
+      justify-content: center;
+      margin-top: 25px;
+    }
+    .card {
+      width: 320px;
+      height: 360px;
+      background-color: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      cursor: pointer;
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .frente, .verso { width: 100%; }
+    .card img {
+      width: 240px;
+      max-height: 170px;
+      border: 1px solid #ccc;
+      object-fit: contain;
+      background: white;
+    }
+    .verso {
+      display: none;
+      text-align: left;
+      font-size: 18px;
+    }
+    .verso h2 {
+      text-align: center;
+      font-size: 25px;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+    .card.virado .frente { display: none; }
+    .card.virado .verso { display: block; }
+    .botoes { margin-top: 25px; }
+    button {
+      font-size: 17px;
+      padding: 12px 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background-color: #222;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background-color: #444; }
+    #contador {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #333;
+    }
+    input {
+      width: 280px;
+      max-width: 90%;
+      padding: 12px;
+      margin-top: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .aviso {
+      max-width: 700px;
+      margin: 15px auto 0;
+      font-size: 14px;
+      color: #555;
+    }
+    .erro-imagem {
+      display: none;
+      color: #a00000;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Flash Cards de Bandeiras</h1>
+  <p>Veja a bandeira, tente lembrar o país e clique no cartão para conferir.</p>
+  <input id="busca" type="text" placeholder="Buscar país ou capital..." oninput="buscarPais()">
+  <div class="area-jogo">
+    <div class="card" id="card" onclick="virarCartao()">
+      <div class="frente">
+        <img id="bandeira" src="" alt="Bandeira">
+        <p class="erro-imagem" id="erroImagem">Bandeira não carregou.</p>
+      </div>
+      <div class="verso">
+        <h2 id="nomePais"></h2>
+        <p><strong>Capital:</strong> <span id="capital"></span></p>
+        <p><strong>População:</strong> <span id="populacao"></span></p>
+        <p><strong>Área:</strong> <span id="area"></span></p>
+      </div>
+    </div>
+  </div>
+  <div class="botoes">
+    <button onclick="cartaoAnterior()">Anterior</button>
+    <button onclick="proximoCartao()">Próximo cartão</button>
+    <button onclick="embaralhar()">Embaralhar</button>
+  </div>
+  <div id="contador"></div>
+  <p class="aviso">Esta versão não usa API nem senha. Os dados estão dentro do próprio arquivo. As bandeiras são imagens externas carregadas pela internet.</p>
+  <script>
+    const todosOsPaises = [{"codigo":"af","nome":"Afeganistão","capital":"Kabul","populacao":26023100,"area":652230},{"codigo":"al","nome":"Albânia","capital":"Tirana","populacao":2895947,"area":28748},{"codigo":"de","nome":"Alemanha","capital":"Berlin","populacao":80783000,"area":357114},{"codigo":"ao","nome":"Angola","capital":"Luanda","populacao":24383301,"area":1246700},{"codigo":"ai","nome":"Anguila","capital":"The Valley","populacao":13452,"area":91},{"codigo":"ag","nome":"Antígua e Barbuda","capital":"Saint John's","populacao":86295,"area":442},{"codigo":"ar","nome":"Argentina","capital":"Buenos Aires","populacao":42669500,"area":2780400},{"codigo":"dz","nome":"Argélia","capital":"Algiers","populacao":38700000,"area":2381741},{"codigo":"am","nome":"Armênia","capital":"Yerevan","populacao":3009800,"area":29743},{"codigo":"aw","nome":"Aruba","capital":"Oranjestad","populacao":101484,"area":180},{"codigo":"sa","nome":"Arábia Saudita","capital":"Riyadh","populacao":30770375,"area":2149690},{"codigo":"au","nome":"Austrália","capital":"Canberra","populacao":23696900,"area":7692024},{"codigo":"az","nome":"Azerbaijão","capital":"Baku","populacao":9552500,"area":86600},{"codigo":"bs","nome":"Bahamas","capital":"Nassau","populacao":319031,"area":13943},{"codigo":"bd","nome":"Bangladesh","capital":"Dhaka","populacao":157486000,"area":147570},{"codigo":"bb","nome":"Barbados","capital":"Bridgetown","populacao":285000,"area":430},{"codigo":"bh","nome":"Barein","capital":"Manama","populacao":1316500,"area":765},{"codigo":"bz","nome":"Belize","capital":"Belmopan","populacao":349728,"area":22966},{"codigo":"bj","nome":"Benin","capital":"Porto-Novo","populacao":9988068,"area":112622},{"codigo":"bm","nome":"Bermudas","capital":"Hamilton","populacao":64237,"area":54},{"codigo":"by","nome":"Bielorrússia","capital":"Minsk","populacao":9475100,"area":207600},{"codigo":"bo","nome":"Bolívia","capital":"Sucre","populacao":10027254,"area":1098581},{"codigo":"bw","nome":"Botsuana","capital":"Gaborone","populacao":2024904,"area":582000},{"codigo":"br","nome":"Brasil","capital":"Brasília","populacao":203586000,"area":8515767},{"codigo":"bn","nome":"Brunei","capital":"Bandar Seri Begawan","populacao":393372,"area":5765},{"codigo":"bg","nome":"Bulgária","capital":"Sofia","populacao":7245677,"area":110879},{"codigo":"bf","nome":"Burquina Faso","capital":"Ouagadougou","populacao":17322796,"area":272967},{"codigo":"bi","nome":"Burundi","capital":"Bujumbura","populacao":9530434,"area":27834},{"codigo":"bt","nome":"Butão","capital":"Thimphu","populacao":755030,"area":38394},{"codigo":"be","nome":"Bélgica","capital":"Brussels","populacao":11225469,"area":30528},{"codigo":"ba","nome":"Bósnia e Herzegovina","capital":"Sarajevo","populacao":3791622,"area":51209},{"codigo":"cv","nome":"Cabo Verde","capital":"Praia","populacao":518467,"area":4033},{"codigo":"cm","nome":"Camarões","capital":"Yaoundé","populacao":20386799,"area":475442},{"codigo":"kh","nome":"Camboja","capital":"Phnom Penh","populacao":15184116,"area":181035},{"codigo":"ca","nome":"Canadá","capital":"Ottawa","populacao":35540419,"area":9984670},{"codigo":"qa","nome":"Catar","capital":"Doha","populacao":2269672,"area":11586},{"codigo":"kz","nome":"Cazaquistão","capital":"Astana","populacao":17377800,"area":2724900},{"codigo":"td","nome":"Chade","capital":"N'Djamena","populacao":13211000,"area":1284000},{"codigo":"cl","nome":"Chile","capital":"Santiago","populacao":17819054,"area":756102},{"codigo":"cn","nome":"China","capital":"Beijing","populacao":1367110000,"area":9640011},{"codigo":"cy","nome":"Chipre","capital":"Nicosia","populacao":858000,"area":9251},{"codigo":"co","nome":"Colômbia","capital":"Bogotá","populacao":47907800,"area":1141748},{"codigo":"km","nome":"Comores","capital":"Moroni","populacao":763952,"area":1862},{"codigo":"cd","nome":"Congo - Kinshasa","capital":"Kinshasa","populacao":69360000,"area":2344858},{"codigo":"kp","nome":"Coreia do Norte","capital":"Pyongyang","populacao":25027000,"area":120538},{"codigo":"kr","nome":"Coreia do Sul","capital":"Seoul","populacao":50423955,"area":100210},{"codigo":"cr","nome":"Costa Rica","capital":"San José","populacao":4713168,"area":51100},{"codigo":"ci","nome":"Costa do Marfim","capital":"Yamoussoukro","populacao":23821000,"area":322463},{"codigo":"hr","nome":"Croácia","capital":"Zagreb","populacao":4267558,"area":56594},{"codigo":"cu","nome":"Cuba","capital":"Havana","populacao":11210064,"area":109884},{"codigo":"dk","nome":"Dinamarca","capital":"Copenhagen","populacao":5655750,"area":43094},{"codigo":"dj","nome":"Djibuti","capital":"Djibouti","populacao":886000,"area":23200},{"codigo":"dm","nome":"Dominica","capital":"Roseau","populacao":71293,"area":751},{"codigo":"eg","nome":"Egito","capital":"Cairo","populacao":87668100,"area":1002450},{"codigo":"sv","nome":"El Salvador","capital":"San Salvador","populacao":6401240,"area":21041},{"codigo":"ae","nome":"Emirados Árabes Unidos","capital":"Abu Dhabi","populacao":9446000,"area":83600},{"codigo":"ec","nome":"Equador","capital":"Quito","populacao":15888900,"area":276841},{"codigo":"er","nome":"Eritreia","capital":"Asmara","populacao":6536000,"area":117600},{"codigo":"sk","nome":"Eslováquia","capital":"Bratislava","populacao":5415949,"area":49037},{"codigo":"si","nome":"Eslovênia","capital":"Ljubljana","populacao":2064966,"area":20273},{"codigo":"es","nome":"Espanha","capital":"Madrid","populacao":46507760,"area":505992},{"codigo":"sz","nome":"Essuatíni","capital":"Lobamba","populacao":1106189,"area":17364},{"codigo":"us","nome":"Estados Unidos","capital":"Washington D.C.","populacao":319259000,"area":9629091},{"codigo":"ee","nome":"Estônia","capital":"Tallinn","populacao":1315819,"area":45227},{"codigo":"et","nome":"Etiópia","capital":"Addis Ababa","populacao":87952991,"area":1104300},{"codigo":"fj","nome":"Fiji","capital":"Suva","populacao":859178,"area":18272},{"codigo":"ph","nome":"Filipinas","capital":"Manila","populacao":100697400,"area":342353},{"codigo":"fi","nome":"Finlândia","capital":"Helsinki","populacao":5470437,"area":338424},{"codigo":"fr","nome":"França","capital":"Paris","populacao":66078000,"area":640679},{"codigo":"ga","nome":"Gabão","capital":"Libreville","populacao":1711000,"area":267668},{"codigo":"gh","nome":"Gana","capital":"Accra","populacao":27043093,"area":238533},{"codigo":"ge","nome":"Geórgia","capital":"Tbilisi","populacao":4490500,"area":69700},{"codigo":"gi","nome":"Gibraltar","capital":"Gibraltar","populacao":30001,"area":6},{"codigo":"gd","nome":"Granada","capital":"St. George's","populacao":103328,"area":344},{"codigo":"gl","nome":"Groenlândia","capital":"Nuuk","populacao":56295,"area":2166086},{"codigo":"gr","nome":"Grécia","capital":"Athens","populacao":10992589,"area":131990},{"codigo":"gp","nome":"Guadalupe","capital":"Basse-Terre","populacao":405739,"area":null},{"codigo":"gu","nome":"Guam","capital":"Hagåtña","populacao":159358,"area":549},{"codigo":"gt","nome":"Guatemala","capital":"Guatemala City","populacao":15806675,"area":108889},{"codigo":"gg","nome":"Guernsey","capital":"St. Peter Port","populacao":63085,"area":78},{"codigo":"gy","nome":"Guiana","capital":"Georgetown","populacao":784894,"area":214969},{"codigo":"gf","nome":"Guiana Francesa","capital":"Cayenne","populacao":237549,"area":null},{"codigo":"gn","nome":"Guiné","capital":"Conakry","populacao":10628972,"area":245857},{"codigo":"gq","nome":"Guiné Equatorial","capital":"Malabo","populacao":1430000,"area":28051},{"codigo":"gw","nome":"Guiné-Bissau","capital":"Bissau","populacao":1746000,"area":36125},{"codigo":"gm","nome":"Gâmbia","capital":"Banjul","populacao":1882450,"area":11295},{"codigo":"ht","nome":"Haiti","capital":"Port-au-Prince","populacao":10745665,"area":27750},{"codigo":"hn","nome":"Honduras","capital":"Tegucigalpa","populacao":8725111,"area":112492},{"codigo":"hk","nome":"Hong Kong, RAE da China","capital":"City of Victoria","populacao":7234800,"area":1104},{"codigo":"hu","nome":"Hungria","capital":"Budapest","populacao":9879000,"area":93028},{"codigo":"cx","nome":"Ilha Christmas","capital":"Flying Fish Cove","populacao":2072,"area":135},{"codigo":"nf","nome":"Ilha Norfolk","capital":"Kingston","populacao":2302,"area":36},{"codigo":"im","nome":"Ilha de Man","capital":"Douglas","populacao":84497,"area":572},{"codigo":"ky","nome":"Ilhas Cayman","capital":"George Town","populacao":55456,"area":264},{"codigo":"cc","nome":"Ilhas Cocos (Keeling)","capital":"West Island","populacao":550,"area":14},{"codigo":"ck","nome":"Ilhas Cook","capital":"Avarua","populacao":14974,"area":236},{"codigo":"fo","nome":"Ilhas Faroé","capital":"Tórshavn","populacao":48605,"area":1393},{"codigo":"gs","nome":"Ilhas Geórgia do Sul e Sandwich do Sul","capital":"King Edward Point","populacao":30,"area":null},{"codigo":"hm","nome":"Ilhas Heard e McDonald","capital":"Não informada","populacao":0,"area":412},{"codigo":"fk","nome":"Ilhas Malvinas","capital":"Stanley","populacao":3000,"area":12173},{"codigo":"mp","nome":"Ilhas Marianas do Norte","capital":"Saipan","populacao":53883,"area":464},{"codigo":"mh","nome":"Ilhas Marshall","capital":"Majuro","populacao":56086,"area":181},{"codigo":"pn","nome":"Ilhas Pitcairn","capital":"Adamstown","populacao":56,"area":47},{"codigo":"sb","nome":"Ilhas Salomão","capital":"Honiara","populacao":581344,"area":28896},{"codigo":"id","nome":"Indonésia","capital":"Jakarta","populacao":252164800,"area":1904569},{"codigo":"iq","nome":"Iraque","capital":"Baghdad","populacao":36004552,"area":438317},{"codigo":"ie","nome":"Irlanda","capital":"Dublin","populacao":6378000,"area":70273},{"codigo":"ir","nome":"Irã","capital":"Tehran","populacao":77966400,"area":1648195},{"codigo":"is","nome":"Islândia","capital":"Reykjavik","populacao":328170,"area":103000},{"codigo":"il","nome":"Israel","capital":"Jerusalem","populacao":8268400,"area":20770},{"codigo":"it","nome":"Itália","capital":"Rome","populacao":60769102,"area":301336},{"codigo":"ye","nome":"Iêmen","capital":"Sana'a","populacao":25956000,"area":527968},{"codigo":"jm","nome":"Jamaica","capital":"Kingston","populacao":2717991,"area":10991},{"codigo":"jp","nome":"Japão","capital":"Tokyo","populacao":127080000,"area":377930},{"codigo":"je","nome":"Jersey","capital":"Saint Helier","populacao":99000,"area":116},{"codigo":"jo","nome":"Jordânia","capital":"Amman","populacao":6666960,"area":89342},{"codigo":"kw","nome":"Kuwait","capital":"Kuwait City","populacao":3268431,"area":17818},{"codigo":"la","nome":"Laos","capital":"Vientiane","populacao":6693300,"area":236800},{"codigo":"ls","nome":"Lesoto","capital":"Maseru","populacao":2098000,"area":30355},{"codigo":"lv","nome":"Letônia","capital":"Riga","populacao":1991800,"area":64559},{"codigo":"lr","nome":"Libéria","capital":"Monrovia","populacao":4397000,"area":111369},{"codigo":"li","nome":"Liechtenstein","capital":"Vaduz","populacao":37132,"area":160},{"codigo":"lt","nome":"Lituânia","capital":"Vilnius","populacao":2927310,"area":65300},{"codigo":"lu","nome":"Luxemburgo","capital":"Luxembourg","populacao":549700,"area":2586},{"codigo":"lb","nome":"Líbano","capital":"Beirut","populacao":4104000,"area":10452},{"codigo":"ly","nome":"Líbia","capital":"Tripoli","populacao":6253000,"area":1759540},{"codigo":"mo","nome":"Macau, RAE da China","capital":"Não informada","populacao":631000,"area":30},{"codigo":"mk","nome":"Macedônia do Norte","capital":"Skopje","populacao":2058539,"area":25713},{"codigo":"mg","nome":"Madagascar","capital":"Antananarivo","populacao":21842167,"area":587041},{"codigo":"mw","nome":"Malaui","capital":"Lilongwe","populacao":15805239,"area":118484},{"codigo":"mv","nome":"Maldivas","capital":"Malé","populacao":341256,"area":300},{"codigo":"ml","nome":"Mali","capital":"Bamako","populacao":15768000,"area":1240192},{"codigo":"mt","nome":"Malta","capital":"Valletta","populacao":416055,"area":316},{"codigo":"my","nome":"Malásia","capital":"Kuala Lumpur","populacao":30430500,"area":330803},{"codigo":"ma","nome":"Marrocos","capital":"Rabat","populacao":33465000,"area":446550},{"codigo":"mq","nome":"Martinica","capital":"Fort-de-France","populacao":386486,"area":null},{"codigo":"mr","nome":"Mauritânia","capital":"Nouakchott","populacao":3545620,"area":1030700},{"codigo":"mu","nome":"Maurício","capital":"Port Louis","populacao":1261208,"area":2040},{"codigo":"yt","nome":"Mayotte","capital":"Mamoudzou","populacao":212645,"area":null},{"codigo":"fm","nome":"Micronésia","capital":"Palikir","populacao":101351,"area":702},{"codigo":"md","nome":"Moldávia","capital":"Chișinău","populacao":3557600,"area":33846},{"codigo":"mn","nome":"Mongólia","capital":"Ulan Bator","populacao":2987733,"area":1564110},{"codigo":"ms","nome":"Montserrat","capital":"Plymouth","populacao":4922,"area":102},{"codigo":"mz","nome":"Moçambique","capital":"Maputo","populacao":25041922,"area":801590},{"codigo":"mx","nome":"México","capital":"Mexico City","populacao":119713203,"area":1964375},{"codigo":"mc","nome":"Mônaco","capital":"Monaco","populacao":36950,"area":2.02},{"codigo":"na","nome":"Namíbia","capital":"Windhoek","populacao":2113077,"area":825615},{"codigo":"nr","nome":"Nauru","capital":"Yaren","populacao":10084,"area":21},{"codigo":"np","nome":"Nepal","capital":"Kathmandu","populacao":27646053,"area":147181},{"codigo":"ni","nome":"Nicarágua","capital":"Managua","populacao":6134270,"area":130373},{"codigo":"ng","nome":"Nigéria","capital":"Abuja","populacao":178517000,"area":923768},{"codigo":"nu","nome":"Niue","capital":"Alofi","populacao":1613,"area":260},{"codigo":"no","nome":"Noruega","capital":"Oslo","populacao":5156450,"area":323802},{"codigo":"nc","nome":"Nova Caledônia","capital":"Nouméa","populacao":268767,"area":18575},{"codigo":"nz","nome":"Nova Zelândia","capital":"Wellington","populacao":4547900,"area":270467},{"codigo":"ne","nome":"Níger","capital":"Niamey","populacao":17138707,"area":1267000},{"codigo":"om","nome":"Omã","capital":"Muscat","populacao":4089076,"area":309500},{"codigo":"pw","nome":"Palau","capital":"Ngerulmud","populacao":20901,"area":459},{"codigo":"pa","nome":"Panamá","capital":"Panama City","populacao":3713312,"area":75417},{"codigo":"pg","nome":"Papua-Nova Guiné","capital":"Port Moresby","populacao":7398500,"area":462840},{"codigo":"pk","nome":"Paquistão","capital":"Islamabad","populacao":188410000,"area":881912},{"codigo":"py","nome":"Paraguai","capital":"Asunción","populacao":6893727,"area":406752},{"codigo":"nl","nome":"Países Baixos","capital":"Amsterdam","populacao":16881000,"area":41850},{"codigo":"pe","nome":"Peru","capital":"Lima","populacao":30814175,"area":1285216},{"codigo":"pf","nome":"Polinésia Francesa","capital":"Papeetē","populacao":268270,"area":4167},{"codigo":"pl","nome":"Polônia","capital":"Warsaw","populacao":38496000,"area":312679},{"codigo":"pr","nome":"Porto Rico","capital":"San Juan","populacao":3615086,"area":8870},{"codigo":"pt","nome":"Portugal","capital":"Lisbon","populacao":10477800,"area":92090},{"codigo":"kg","nome":"Quirguistão","capital":"Bishkek","populacao":5776570,"area":199951},{"codigo":"ki","nome":"Quiribati","capital":"South Tarawa","populacao":106461,"area":811},{"codigo":"ke","nome":"Quênia","capital":"Nairobi","populacao":41800000,"area":580367},{"codigo":"gb","nome":"Reino Unido","capital":"London","populacao":64105654,"area":242900},{"codigo":"cf","nome":"República Centro-Africana","capital":"Bangui","populacao":4709000,"area":622984},{"codigo":"do","nome":"República Dominicana","capital":"Santo Domingo","populacao":10378267,"area":48671},{"codigo":"cg","nome":"República do Congo","capital":"Brazzaville","populacao":4559000,"area":342000},{"codigo":"re","nome":"Reunião","capital":"Saint-Denis","populacao":840974,"area":null},{"codigo":"ro","nome":"Romênia","capital":"Bucharest","populacao":19942642,"area":238391},{"codigo":"rw","nome":"Ruanda","capital":"Kigali","populacao":10996891,"area":26338},{"codigo":"ru","nome":"Rússia","capital":"Moscow","populacao":146233000,"area":17124442},{"codigo":"eh","nome":"Saara Ocidental","capital":"El Aaiún","populacao":586000,"area":266000},{"codigo":"ws","nome":"Samoa","capital":"Apia","populacao":187820,"area":2842},{"codigo":"as","nome":"Samoa Americana","capital":"Pago Pago","populacao":55519,"area":199},{"codigo":"sm","nome":"San Marino","capital":"City of San Marino","populacao":32743,"area":61},{"codigo":"sh","nome":"Santa Helena","capital":"Jamestown","populacao":4255,"area":null},{"codigo":"lc","nome":"Santa Lúcia","capital":"Castries","populacao":184000,"area":616},{"codigo":"sc","nome":"Seicheles","capital":"Victoria","populacao":89949,"area":452},{"codigo":"sn","nome":"Senegal","capital":"Dakar","populacao":13508715,"area":196722},{"codigo":"sl","nome":"Serra Leoa","capital":"Freetown","populacao":6205000,"area":71740},{"codigo":"sg","nome":"Singapura","capital":"Singapore","populacao":5469700,"area":710},{"codigo":"so","nome":"Somália","capital":"Mogadishu","populacao":10806000,"area":637657},{"codigo":"lk","nome":"Sri Lanka","capital":"Colombo","populacao":20277597,"area":65610},{"codigo":"sd","nome":"Sudão","capital":"Khartoum","populacao":37289406,"area":1886068},{"codigo":"ss","nome":"Sudão do Sul","capital":"Juba","populacao":11384393,"area":619745},{"codigo":"sr","nome":"Suriname","capital":"Paramaribo","populacao":534189,"area":163820},{"codigo":"se","nome":"Suécia","capital":"Stockholm","populacao":9737521,"area":450295},{"codigo":"ch","nome":"Suíça","capital":"Bern","populacao":8183800,"area":41284},{"codigo":"sj","nome":"Svalbard e Jan Mayen","capital":"Longyearbyen","populacao":2562,"area":null},{"codigo":"kn","nome":"São Cristóvão e Névis","capital":"Basseterre","populacao":55000,"area":261},{"codigo":"pm","nome":"São Pedro e Miquelão","capital":"Saint-Pierre","populacao":6081,"area":242},{"codigo":"st","nome":"São Tomé e Príncipe","capital":"São Tomé","populacao":187356,"area":964},{"codigo":"vc","nome":"São Vicente e Granadinas","capital":"Kingstown","populacao":109000,"area":389},{"codigo":"rs","nome":"Sérvia","capital":"Belgrade","populacao":7186862,"area":49037},{"codigo":"sy","nome":"Síria","capital":"Damascus","populacao":22964324,"area":185180},{"codigo":"tj","nome":"Tadjiquistão","capital":"Dushanbe","populacao":8161000,"area":143100},{"codigo":"th","nome":"Tailândia","capital":"Bangkok","populacao":64871000,"area":513120},{"codigo":"tw","nome":"Taiwan","capital":"Taipei","populacao":23424615,"area":36193},{"codigo":"tz","nome":"Tanzânia","capital":"Dodoma","populacao":47421786,"area":945087},{"codigo":"cz","nome":"Tchéquia","capital":"Prague","populacao":10521600,"area":78865},{"codigo":"io","nome":"Território Britânico do Oceano Índico","capital":"Diego Garcia","populacao":3000,"area":60},{"codigo":"tf","nome":"Territórios Franceses do Sul","capital":"Port-aux-Français","populacao":140,"area":7747},{"codigo":"tl","nome":"Timor-Leste","capital":"Dili","populacao":1172390,"area":14874},{"codigo":"tg","nome":"Togo","capital":"Lomé","populacao":6993000,"area":56785},{"codigo":"tk","nome":"Tokelau","capital":"Fakaofo","populacao":1411,"area":12},{"codigo":"to","nome":"Tonga","capital":"Nuku'alofa","populacao":103252,"area":747},{"codigo":"tt","nome":"Trinidad e Tobago","capital":"Port of Spain","populacao":1328019,"area":5130},{"codigo":"tn","nome":"Tunísia","capital":"Tunis","populacao":10982754,"area":163610},{"codigo":"tm","nome":"Turcomenistão","capital":"Ashgabat","populacao":5838064,"area":488100},{"codigo":"tr","nome":"Turquia","capital":"Ankara","populacao":76667864,"area":783562},{"codigo":"tv","nome":"Tuvalu","capital":"Funafuti","populacao":11323,"area":26},{"codigo":"ua","nome":"Ucrânia","capital":"Kiev","populacao":42973696,"area":603700},{"codigo":"ug","nome":"Uganda","capital":"Kampala","populacao":34856813,"area":241550},{"codigo":"uy","nome":"Uruguai","capital":"Montevideo","populacao":3404189,"area":181034},{"codigo":"uz","nome":"Uzbequistão","capital":"Tashkent","populacao":30492800,"area":447400},{"codigo":"vu","nome":"Vanuatu","capital":"Port Vila","populacao":264652,"area":12189},{"codigo":"ve","nome":"Venezuela","capital":"Caracas","populacao":30206307,"area":916445},{"codigo":"vn","nome":"Vietnã","capital":"Hanoi","populacao":89708900,"area":331212},{"codigo":"wf","nome":"Wallis e Futuna","capital":"Mata-Utu","populacao":13135,"area":142},{"codigo":"zw","nome":"Zimbábue","capital":"Harare","populacao":13061239,"area":390757},{"codigo":"zm","nome":"Zâmbia","capital":"Lusaka","populacao":15023315,"area":752612},{"codigo":"za","nome":"África do Sul","capital":"Pretoria","populacao":54002000,"area":1221037},{"codigo":"at","nome":"Áustria","capital":"Vienna","populacao":8527230,"area":83871},{"codigo":"in","nome":"Índia","capital":"New Delhi","populacao":1263930000,"area":3287590}];
+    let paises = [...todosOsPaises];
+    let indiceAtual = 0;
+    function formatarNumero(numero) {
+      if (numero === null || numero === undefined || numero === "") return "Não informado";
+      return Number(numero).toLocaleString("pt-BR");
+    }
+    function mostrarCartao() {
+      if (paises.length === 0) {
+        document.getElementById("contador").innerText = "Nenhum país encontrado.";
+        document.getElementById("bandeira").src = "";
+        document.getElementById("nomePais").innerText = "";
+        return;
+      }
+      const pais = paises[indiceAtual];
+      const bandeira = document.getElementById("bandeira");
+      const erroImagem = document.getElementById("erroImagem");
+      erroImagem.style.display = "none";
+      bandeira.style.display = "inline-block";
+      bandeira.src = "https://flagcdn.com/w320/" + pais.codigo + ".png";
+      bandeira.alt = "Bandeira";
+      bandeira.onerror = function() {
+        bandeira.style.display = "none";
+        erroImagem.style.display = "block";
+      };
+      document.getElementById("nomePais").innerText = pais.nome;
+      document.getElementById("capital").innerText = pais.capital || "Não informada";
+      document.getElementById("populacao").innerText = formatarNumero(pais.populacao) + " habitantes";
+      document.getElementById("area").innerText = formatarNumero(pais.area) + " km²";
+      document.getElementById("contador").innerText = "Cartão " + (indiceAtual + 1) + " de " + paises.length;
+      document.getElementById("card").classList.remove("virado");
+    }
+    function virarCartao() {
+      if (paises.length > 0) document.getElementById("card").classList.toggle("virado");
+    }
+    function proximoCartao() {
+      if (paises.length === 0) return;
+      indiceAtual++;
+      if (indiceAtual >= paises.length) indiceAtual = 0;
+      mostrarCartao();
+    }
+    function cartaoAnterior() {
+      if (paises.length === 0) return;
+      indiceAtual--;
+      if (indiceAtual < 0) indiceAtual = paises.length - 1;
+      mostrarCartao();
+    }
+    function embaralhar() {
+      paises.sort(function() { return Math.random() - 0.5; });
+      indiceAtual = 0;
+      mostrarCartao();
+    }
+    function buscarPais() {
+      const termo = document.getElementById("busca").value.toLowerCase().trim();
+      paises = todosOsPaises.filter(function(pais) {
+        return pais.nome.toLowerCase().includes(termo) || String(pais.capital).toLowerCase().includes(termo);
+      });
+      indiceAtual = 0;
+      mostrarCartao();
+    }
+    mostrarCartao();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js").catch(function(erro) {
+          console.log("Service worker não registrado:", erro);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
